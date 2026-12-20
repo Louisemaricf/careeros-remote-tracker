@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>CareerOS — Remote Tracker</title>
+  <style>
+    :root{
+      --paper:#FAF7F2;--surface:#fff;--ink:#282725;--muted:#817b73;--line:#E7E1D8;
+      --pink:#E8A5B8;--pink-soft:#F8E9EE;--sage:#5F8D7A;--sage-soft:#EAF1ED;
+      --amber:#B9854B;--amber-soft:#F7F0E5;--red:#B86B6B;--red-soft:#F8ECEA;
+      --shadow:0 12px 35px rgba(61,48,37,.055);--radius:18px;--sidebar:254px;
+      font-synthesis:none;text-rendering:optimizeLegibility;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .app{min-height:100vh;display:flex}
+    .sidebar{width:var(--sidebar);position:fixed;inset:0 auto 0 0;background:#F4F0E9;border-right:1px solid var(--line);padding:27px 18px 20px;display:flex;flex-direction:column;z-index:30;transition:transform .25s ease}
+    .brand{display:flex;align-items:center;gap:12px;padding:0 9px 28px}
+    .brand-mark{width:39px;height:39px;border-radius:13px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:Georgia,serif;font-size:21px;font-style:italic;box-shadow:0 6px 15px #28272520}
+    .brand-name{font-family:Georgia,serif;font-size:19px;letter-spacing:-.5px;font-weight:600;line-height:1.15}
+    .brand-sub{font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:var(--muted);margin-top:4px}
+    .nav-label{font-size:9px;letter-spacing:1.7px;text-transform:uppercase;color:#a19a90;padding:0 12px;margin:7px 0 10px}
+    .nav{display:grid;gap:5px}
+    .nav-btn{border:0;background:transparent;color:#706b64;text-align:left;padding:11px 12px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;transition:.18s}
+    .nav-btn:hover{background:#ffffff9c;color:var(--ink)}
+    .nav-btn.active{background:var(--surface);color:var(--ink);box-shadow:0 4px 12px #4637280b}
+    .nav-icon{width:20px;text-align:center;font-size:16px;color:#8d887f}
+    .nav-btn.active .nav-icon{color:var(--sage)}
+    .sidebar-bottom{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line)}
+    .local-note{display:flex;gap:9px;align-items:flex-start;color:#817b73;font-size:10px;line-height:1.55}
+    .local-dot{width:7px;height:7px;background:var(--sage);border-radius:50%;margin-top:4px;flex:none;box-shadow:0 0 0 4px #5f8d7a18}
+    .main{margin-left:var(--sidebar);width:calc(100% - var(--sidebar));min-height:100vh}
+    .topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 42px;background:#FAF7F2ed;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+    .top-left{display:flex;align-items:center;gap:13px;min-width:0}
+    .eyebrow{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);font-weight:700}
+    .page-title{font-family:Georgia,serif;font-weight:500;font-size:20px;letter-spacing:-.45px;margin:1px 0 0}
+    .top-actions{display:flex;gap:8px;align-items:center}
+    .icon-btn,.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:650;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+    .icon-btn:hover,.btn:hover{border-color:#cfc5b8;transform:translateY(-1px);box-shadow:0 4px 12px #30291f0c}
+    .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .btn.primary:hover{background:#44413c}
+    .btn.sage{background:var(--sage);color:#fff;border-color:var(--sage)}
+    .btn.soft{background:var(--sage-soft);border-color:#dce8e0;color:#446d5b}
+    .btn.pink{background:var(--pink-soft);border-color:#f0d8e0;color:#935a6c}
+    .btn.ghost{background:transparent}
+    .btn.danger{color:var(--red);background:var(--red-soft);border-color:#efd8d5}
+    .mobile-toggle{display:none}
+    .content{max-width:1450px;margin:0 auto;padding:35px 42px 70px}
+    .tab-panel{display:none;animation:fade .25s ease}.tab-panel.active{display:block}
+    @keyframes fade{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:27px}
+    .kicker{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--sage);font-weight:750;margin-bottom:8px}
+    h1,h2,h3,p{margin-top:0}
+    h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(29px,3vw,39px);letter-spacing:-1.1px;line-height:1.1;margin-bottom:9px}
+    .hero p{max-width:660px;color:var(--muted);font-size:12px;margin:0;line-height:1.7}
+    .hero-aside{font-size:10px;color:var(--muted);text-align:right;white-space:nowrap}
+    .grid{display:grid;gap:16px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:21px}
+    .card.compact{padding:17px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .card-title{font-family:Georgia,serif;font-weight:500;font-size:18px;letter-spacing:-.35px;margin:0}
+    .card-sub{font-size:10px;color:var(--muted);margin:4px 0 0}
+    .section-tag{font-size:9px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:750}
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:7px;font-size:9px;font-weight:700;letter-spacing:.2px;background:#f3f0eb;color:#777168;white-space:nowrap}
+    .badge.sage{background:var(--sage-soft);color:#4f7967}.badge.pink{background:var(--pink-soft);color:#9a6475}.badge.amber{background:var(--amber-soft);color:#997244}.badge.red{background:var(--red-soft);color:#a25d5d}
+    .field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{font-size:10px;color:#726d65;font-weight:700;letter-spacing:.3px}
+    .field input,.field textarea,.field select,.filter-input{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;color:var(--ink);outline:none;transition:.18s;font-size:12px}
+    .field input:focus,.field textarea:focus,.field select:focus,.filter-input:focus{border-color:#9ab5a7;box-shadow:0 0 0 3px #5f8d7a15}
+    .field textarea{resize:vertical;min-height:116px;line-height:1.6}
+    .field textarea.tall{min-height:240px}
+    .field textarea.short{min-height:83px}
+    .field .hint{font-size:9px;color:#a19a90}
+    .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .progress-track{height:7px;background:#f0ede8;border-radius:30px;overflow:hidden}
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#E8A5B8,#5F8D7A);border-radius:30px;transition:width .3s ease}
+    .progress-meta{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted);margin:9px 0 7px}
+    .plan-controls{display:grid;grid-template-columns:1.5fr .7fr auto;gap:12px;align-items:end;margin-bottom:18px}
+    .plan-summary{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+    .metric-big{font-family:Georgia,serif;font-size:34px;line-height:1;color:var(--ink);letter-spacing:-1px}
+    .metric-caption{font-size:10px;color:var(--muted);margin-top:5px}
+    .days-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:16px}
+    .day-card{border:1px solid var(--line);border-radius:14px;background:#fff;padding:15px;transition:.18s}
+    .day-card.done{border-color:#c7d9ce;background:linear-gradient(145deg,#fff,#f7faf7)}
+    .day-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .day-no{font-family:Georgia,serif;font-size:17px}.day-date{font-size:9px;color:var(--muted)}
+    .task-group{display:grid;gap:8px}.task{display:grid;grid-template-columns:15px 1fr auto;gap:8px;align-items:start;padding-top:8px;border-top:1px solid #f1eee9}
+    .task input{accent-color:var(--sage);width:13px;height:13px;margin:2px 0 0}
+    .task-name{font-size:10px;line-height:1.45;color:#4f4b45}.task input:checked+.task-name{text-decoration:line-through;color:#aaa39a}
+    .task-cat{font-size:8px;text-transform:uppercase;letter-spacing:.7px;color:#a29b91;margin-bottom:2px}.task-time{font-size:9px;color:#9b948a;white-space:nowrap}
+    .prompt-box{border:1px dashed #dfd5c8;border-radius:13px;padding:15px;background:#fcfaf7;display:flex;align-items:center;gap:14px;justify-content:space-between}
+    .prompt-text{font-size:11px;color:#645f57;line-height:1.65;flex:1}
+    .notice{border:1px solid #f0dbe2;background:#FCF5F7;border-radius:12px;padding:12px 14px;color:#825768;font-size:10px;line-height:1.6;display:flex;gap:10px;align-items:flex-start}
+    .notice strong{color:#7e4e60}
+    .split-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .compare-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;font-weight:700}
+    .compare-label .dot{width:7px;height:7px;border-radius:50%;background:var(--pink)}.compare-label.en .dot{background:var(--sage)}
+    .keyword-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+    .keyword{border-radius:7px;padding:5px 8px;font-size:9px;font-weight:650;background:#f2efea;color:#777168}
+    .keyword.found{background:var(--sage-soft);color:#4e7966}.keyword.missing{background:var(--pink-soft);color:#986174}
+    .prompt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .prompt-item{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;display:flex;flex-direction:column;gap:9px}
+    .prompt-item h3{font-size:11px;margin:0;font-weight:750}.prompt-item p{font-size:10px;line-height:1.55;color:#777168;margin:0;flex:1}
+    .prompt-item .btn{align-self:flex-start;padding:7px 10px;font-size:9px}
+    .rule-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 15px}
+    .toggle{display:flex;align-items:center;gap:8px;font-size:10px;color:#766f66}.toggle input{accent-color:var(--sage)}
+    .counter{font-size:9px;color:var(--muted);text-align:right;margin-top:4px}.counter.over{color:var(--red);font-weight:700}
+    .linkedin-preview{border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px}
+    .preview-top{display:flex;gap:13px;align-items:center;padding-bottom:14px;border-bottom:1px solid #f0ede8}
+    .avatar{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,#f4d9e1,#dce9e1);display:grid;place-items:center;font-family:Georgia,serif;font-size:18px;color:#645c58}
+    .preview-name{font-size:12px;font-weight:750}.preview-sub{font-size:9px;color:var(--muted);margin-top:2px}
+    .preview-headline{font-size:11px;font-weight:650;margin:13px 0;line-height:1.5}.preview-about{font-size:10px;color:#726d65;line-height:1.7;white-space:pre-wrap}.preview-experience{font-size:10px;color:#726d65;line-height:1.65;white-space:pre-wrap}
+    .keyword-top{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+    .keyword-top .keyword{display:flex;justify-content:center;text-align:center}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+    .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow)}
+    .kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+    .kpi-value{font-family:Georgia,serif;font-size:28px;letter-spacing:-.8px;margin:4px 0 0}.kpi-note{font-size:9px;color:#9b948a;margin-top:3px}
+    .table-toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px;flex-wrap:wrap}
+    .table-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filter-input{width:220px;padding:8px 10px;font-size:10px}.table-filters select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:white;color:#5e5952;font-size:10px}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#fff}
+    table{width:100%;border-collapse:collapse;min-width:800px;text-align:left}
+    th{font-size:9px;text-transform:uppercase;letter-spacing:1.1px;color:#999187;font-weight:750;background:#fcfaf7;padding:12px 13px;border-bottom:1px solid var(--line)}
+    td{font-size:10px;color:#5d5851;padding:12px 13px;border-bottom:1px solid #f0ede8;vertical-align:middle}tr:last-child td{border-bottom:0}tbody tr:hover{background:#fdfbf8}
+    .company-name{font-weight:750;color:#383631}.role-sub{font-size:9px;color:#9a9389;margin-top:2px}.table-link{color:#5F8D7A;text-decoration:none}.table-link:hover{text-decoration:underline}
+    .status-select{border:0;border-radius:7px;padding:5px 7px;font-size:9px;font-weight:700;background:#f2efea;color:#706b64;max-width:125px}
+    .status-select[data-status="Entrevista"],.status-select[data-status="Oferta"]{background:var(--sage-soft);color:#4f7967}.status-select[data-status="Follow-up hoje"]{background:var(--pink-soft);color:#9a6475}.status-select[data-status="Recusado"]{background:#f2efea;color:#8b8379}
+    .followup-alert{color:#a65f6e;font-weight:750}.row-actions{display:flex;gap:5px}.mini-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 7px;font-size:9px;color:#777168}.mini-btn:hover{background:#f7f4ef}
+    .empty-state{text-align:center;padding:35px 20px;color:#928a80}.empty-icon{width:40px;height:40px;margin:0 auto 10px;border-radius:13px;background:#f5f1eb;display:grid;place-items:center;font-size:18px}.empty-state strong{display:block;font-family:Georgia,serif;font-size:17px;font-weight:500;color:#524d46;margin-bottom:4px}.empty-state p{font-size:10px;margin:0}
+    .interview-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr);gap:16px;align-items:start}
+    .chat-window{min-height:365px;display:flex;flex-direction:column;gap:13px}
+    .chat-message{max-width:88%;padding:12px 14px;border-radius:13px;font-size:11px;line-height:1.65}
+    .chat-message.recruiter{align-self:flex-start;background:#f4f0ea;color:#554f47;border-top-left-radius:4px}
+    .chat-message.user{align-self:flex-end;background:var(--sage-soft);color:#466b5a;border-top-right-radius:4px}
+    .chat-message.feedback{align-self:flex-start;background:#fcf5f7;border:1px solid #f1e0e5;color:#805b68;border-top-left-radius:4px;max-width:100%}
+    .chat-role{font-size:8px;text-transform:uppercase;letter-spacing:1.3px;font-weight:800;opacity:.7;margin-bottom:5px}
+    .answer-box{display:grid;gap:9px;margin-top:auto}.answer-box textarea{min-height:100px}
+    .score-row{display:flex;align-items:center;gap:12px}.score-number{font-family:Georgia,serif;font-size:23px;color:#8d5c6b}.fluency-track{height:6px;background:#eadfe2;border-radius:20px;overflow:hidden;flex:1}.fluency-track span{height:100%;display:block;background:var(--pink);border-radius:20px;width:0}
+    .rubric{display:grid;gap:13px}.rubric-item{display:flex;justify-content:space-between;gap:15px;font-size:10px;color:#6f6961;padding-bottom:10px;border-bottom:1px solid #f0ede8}.rubric-item:last-child{border:0;padding:0}.rubric-item strong{color:#4e7967}
+    .modal-backdrop{position:fixed;inset:0;background:#28272570;z-index:60;display:none;place-items:center;padding:18px}.modal-backdrop.open{display:grid}
+    .modal{width:min(580px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 25px 70px #0003}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{font-family:Georgia,serif;font-weight:500;font-size:22px;margin:0}.modal-form{display:grid;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:7px}
+    .toast{position:fixed;right:22px;bottom:22px;background:#282725;color:#fff;padding:11px 15px;border-radius:10px;font-size:11px;z-index:100;box-shadow:0 8px 24px #0002;opacity:0;transform:translateY(8px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:none}
+    .footer-note{font-size:9px;color:#a39b91;text-align:center;margin-top:27px}
+    .hidden{display:none!important}
+    @media(max-width:1100px){:root{--sidebar:225px}.content{padding:29px 27px 55px}.topbar{padding:0 27px}.days-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:760px){.sidebar{transform:translateX(-100%);box-shadow:15px 0 40px #0001}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%}.topbar{height:66px;padding:0 16px}.mobile-toggle{display:inline-flex}.content{padding:25px 16px 48px}.top-actions .btn-label{display:none}.hero{align-items:flex-start;flex-direction:column}.hero-aside{text-align:left}.grid.two,.grid.three,.compare-grid,.interview-layout{grid-template-columns:1fr}.plan-controls{grid-template-columns:1fr 1fr}.plan-controls .btn{grid-column:1/-1}.days-grid{grid-template-columns:1fr}.prompt-list{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.keyword-top{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-summary{grid-template-columns:1fr 1fr}.top-actions{gap:5px}.top-actions .btn{padding:8px}.page-title{font-size:17px}.filter-input{width:min(100%,220px)}}
+    @media(max-width:760px){.clear-button-custom{left:auto!important;right:16px!important;bottom:16px!important}}
+    @media(max-width:420px){.top-actions .btn{font-size:0;gap:0;width:34px;height:34px;padding:0}.top-actions .btn .btn-label{display:none}.top-actions .btn .sym{font-size:14px}.plan-controls{grid-template-columns:1fr}.plan-controls .btn{grid-column:auto}.kpi{padding:12px}.kpi-value{font-size:24px}.card{padding:16px}.form-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">c.</div><div><div class="brand-name">CareerOS</div><div class="brand-sub">Remote Tracker</div></div></div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Navegação principal">
+      <button class="nav-btn active" data-tab="plan"><span class="nav-icon">◷</span>Plano 15 Dias</button>
+      <button class="nav-btn" data-tab="resume"><span class="nav-icon">▤</span>Currículo Gringo</button>
+      <button class="nav-btn" data-tab="linkedin"><span class="nav-icon">◎</span>LinkedIn Gringo</button>
+      <button class="nav-btn" data-tab="tracker"><span class="nav-icon">⌑</span>Tracker de Vagas</button>
+      <button class="nav-btn" data-tab="interview"><span class="nav-icon">✳</span>Treino de Entrevista</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="local-note"><span class="local-dot"></span><span><strong>Seu espaço privado.</strong><br>Os dados ficam neste navegador. Exporte um backup regularmente.</span></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left"><button class="icon-btn mobile-toggle" id="mobileToggle" aria-label="Abrir menu">☰</button><div><div class="eyebrow">Career workspace / 2027</div><div class="page-title" id="topTitle">Plano de 15 dias</div></div></div>
+      <div class="top-actions">
+        <button class="btn" id="importBtn" title="Importar backup"><span class="sym">↥</span><span class="btn-label">Importar</span></button>
+        <button class="btn" id="exportCsvBtn" title="Exportar candidaturas em CSV"><span class="sym">⇩</span><span class="btn-label">CSV</span></button>
+        <button class="btn primary" id="exportJsonBtn" title="Exportar backup completo"><span class="sym">⌘</span><span class="btn-label">Backup JSON</span></button>
+        <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" class="hidden">
+      </div>
+    </header>
+    <div class="content">
+      <!-- PLAN -->
+      <section class="tab-panel active" id="tab-plan">
+        <div class="hero"><div><div class="kicker">01 / Build your momentum</div><h1>Pequenos passos.<br>Uma carreira sem fronteiras.</h1><p>Um sprint de 15 dias para organizar sua presença profissional, fortalecer sua candidatura internacional e criar consistência na busca por oportunidades remotas.</p></div><div class="hero-aside">15-day career sprint<br><span class="badge sage">Seu plano de ação</span></div></div>
+        <div class="card">
+          <div class="card-head"><div><h2 class="card-title">Seu sprint, suas regras</h2><p class="card-sub">Ajuste o foco e o tempo disponível. As tarefas são editáveis.</p></div><span class="badge pink">Personalizável</span></div>
+          <div class="plan-controls">
+            <div class="field"><label for="planArea">Área profissional</label><input id="planArea" type="text" placeholder="Ex.: Clinical Research & Epidemiology"></div>
+            <div class="field"><label for="planHours">Horas por dia</label><input id="planHours" type="number" min="1" max="12" step="0.5"></div>
+            <button class="btn sage" id="savePlanSettings">Salvar ajustes ↗</button>
+          </div>
+          <div class="plan-summary">
+            <div><div class="metric-big" id="planPercent">0%</div><div class="metric-caption">do plano concluído</div><div class="progress-meta"><span id="planProgressLabel">0 de 60 tarefas</span><span id="planDayLabel">Dia 1–15</span></div><div class="progress-track"><div class="progress-fill" id="planProgress"></div></div></div>
+            <div><div class="section-tag">Ritmo sugerido</div><div style="font-family:Georgia,serif;font-size:19px;margin:5px 0 3px" id="planRhythm">4 horas / dia</div><div class="metric-caption">LinkedIn · currículo · inglês · candidaturas</div><div class="badge sage" style="margin-top:11px">Foco: consistência antes de volume</div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="card-head"><div><h2 class="card-title">Mapa dos 15 dias</h2><p class="card-sub">Marque cada tarefa à medida que concluir. O progresso é atualizado automaticamente.</p></div><span class="section-tag">4 frentes / 15 dias</span></div><div class="days-grid" id="daysGrid"></div></div>
+        <div class="card" style="margin-top:16px"><div class="card-head"><div><h2 class="card-title">Prompt de planejamento</h2><p class="card-sub">Copie para aprofundar ou personalizar o cronograma com o ChatGPT.</p></div><span class="badge">Quick copy</span></div><div class="prompt-box"><div class="prompt-text" id="planPromptText">Crie um plano de 15 dias pra eu me preparar pra vagas remotas de Clinical Research & Epidemiology em empresas gringas. Eu tenho 4 horas por dia. Monte um painel com tarefas por dia, divididas entre LinkedIn, currículo, inglês e candidaturas.</div><button class="btn primary" data-copy="planPromptText">Copiar prompt</button></div></div>
+      </section>
+
+      <!-- RESUME -->
+      <section class="tab-panel" id="tab-resume">
+        <div class="hero"><div><div class="kicker">02 / Resume studio</div><h1>Seu currículo, em<br>linguagem global.</h1><p>Transforme sua trajetória em um resume conciso, direcionado à vaga e legível para recrutadores internacionais. Preserve os fatos; melhore a forma de apresentá-los.</p></div><span class="badge sage">ATS-aware · 1 page</span></div>
+        <div class="notice"><span>✦</span><div><strong>Regra de ouro:</strong> Never invent a number, ask me for each one. Não invente métricas, resultados, cargos, ferramentas ou responsabilidades. Use o que é verdadeiro e sinalize o que precisa ser confirmado.</div></div>
+        <div class="grid two" style="margin-top:16px">
+          <div class="card"><div class="card-head"><div><h2 class="card-title">Material de entrada</h2><p class="card-sub">Cole o currículo atual e a descrição da oportunidade.</p></div><span class="badge pink">PT → EN</span></div>
+            <div class="field"><label for="cvOriginal">Currículo atual (PT ou EN)</label><textarea class="tall" id="cvOriginal" placeholder="Cole aqui seu currículo atual, incluindo formação, experiências, projetos, cursos e idiomas..."></textarea></div>
+            <div class="field" style="margin-top:12px"><label for="jobDescription">Descrição da vaga</label><textarea id="jobDescription" placeholder="Cole aqui a descrição completa da vaga para identificar palavras-chave..."></textarea></div>
+            <div class="split-heading" style="margin-top:14px"><span class="section-tag">Palavras-chave da vaga</span><span class="badge" id="keywordCount">0 encontradas</span></div><div class="keyword-wrap" id="resumeKeywords"><span class="card-sub">Cole uma descrição para analisar as palavras-chave.</span></div>
+          </div>
+          <div class="card"><div class="card-head"><div><h2 class="card-title">Antes / Depois</h2><p class="card-sub">Compare a versão original com seu resume em inglês de uma página.</p></div><button class="btn soft" id="copyResumePrompt">Copiar prompt principal</button></div>
+            <div class="compare-grid"><div><div class="compare-label"><span class="dot"></span>Antes · PT</div><div class="field"><textarea class="tall" id="cvBeforePreview" placeholder="Seu currículo original aparecerá aqui." readonly></textarea></div></div><div><div class="compare-label en"><span class="dot"></span>Depois · EN</div><div class="field"><textarea class="tall" id="cvAfter" placeholder="Cole ou escreva aqui a versão final do seu resume em inglês. O app não gera traduções automaticamente."></textarea></div></div></div>
+            <div class="rule-row"><span class="hint" style="font-size:9px;color:var(--muted)">A versão final é editável e fica salva neste navegador.</span><button class="btn" id="copyAfter">Copiar resume EN</button></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="card-head"><div><h2 class="card-title">Prompt library · Resume</h2><p class="card-sub">Seis comandos para revisar, adaptar e elevar a qualidade do currículo.</p></div><span class="badge">6 prompts</span></div><div class="rule-row"><span class="section-tag">Incluir a regra de ouro automaticamente</span><label class="toggle"><input type="checkbox" id="goldenRuleToggle" checked> Incluir em todos os prompts</label></div><div class="prompt-list" id="resumePromptList"></div></div>
+      </section>
+
+      <!-- LINKEDIN -->
+      <section class="tab-panel" id="tab-linkedin">
+        <div class="hero"><div><div class="kicker">03 / LinkedIn presence</div><h1>Seja encontrada.<br>Seja lembrada.</h1><p>Construa um perfil em inglês que comunica seu posicionamento, mostra suas competências e ajuda recrutadores a entenderem onde você pode contribuir.</p></div><span class="badge pink">Profile audit</span></div>
+        <div class="grid two">
+          <div class="card"><div class="card-head"><div><h2 class="card-title">Editor de perfil</h2><p class="card-sub">Preencha as seções e acompanhe os limites recomendados.</p></div></div>
+            <div class="field"><label for="liProfileUrl">Link do seu perfil no LinkedIn</label><input id="liProfileUrl" type="url" placeholder="https://www.linkedin.com/in/seu-usuario/"><div class="hint" style="margin-top:6px">Atalho para abrir seu perfil. O CareerOS abre seu LinkedIn em outra aba, mas não entra na conta nem sincroniza dados privados automaticamente.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button class="btn sage" type="button" id="openLinkedinProfile">Abrir meu perfil ↗</button><button class="btn" type="button" id="copyLinkedinUrl">Copiar link</button><a class="btn pink" href="https://www.linkedin.com/analytics/profile-views/" target="_blank" rel="noopener noreferrer">Abrir Profile Views ↗</a></div><div class="notice" style="margin-top:12px"><span>↗</span><div><strong>Atalho externo para métricas.</strong> O link de Profile Views que você enviou abre as estatísticas da sua conta quando você estiver conectada ao LinkedIn. Ele não é seu endereço público e o CareerOS não consegue importar visualizações ou outros dados privados automaticamente. Cole abaixo o link público do seu perfil para completar o cadastro.</div></div></div>
+            <div class="field" style="margin-top:14px"><label for="targetRole">Cargo desejado</label><input id="targetRole" placeholder="Ex.: Clinical Research Assistant"></div>
+            <div class="field" style="margin-top:12px"><label for="liHeadline">Headline · título profissional</label><input id="liHeadline" maxlength="300" placeholder="Clinical Research | Public Health | ..."><div class="counter" id="headlineCount">0 / 220 caracteres</div></div>
+            <div class="field" style="margin-top:12px"><label for="liAbout">About · sobre</label><textarea id="liAbout" class="tall" placeholder="Write a concise introduction: your background, the problems you work on, your strengths and the roles you are seeking."></textarea><div class="counter" id="aboutCount">0 / 250 palavras</div></div>
+            <div class="field" style="margin-top:12px"><label for="liExperience">Experience · experiência</label><textarea id="liExperience" placeholder="Role — Organization\n• Action + scope + outcome\n• Tools, methods, projects..."></textarea></div>
+            <div class="field" style="margin-top:12px"><label for="liSkills">Skills · competências (separe por vírgula)</label><textarea class="short" id="liSkills" placeholder="Clinical Research, Literature Review, GCP, REDCap..."></textarea></div>
+            <div class="field" style="margin-top:12px"><label for="liKeywords">Top 10 keywords (separe por vírgula)</label><input id="liKeywords" placeholder="Clinical Trials, GCP, Epidemiology..."></div>
+          </div>
+          <div class="card"><div class="card-head"><div><h2 class="card-title">Live profile preview</h2><p class="card-sub">Prévia simplificada do texto do seu perfil.</p></div><span class="badge sage">Preview</span></div>
+            <div class="linkedin-preview"><div class="preview-top"><div class="avatar">M</div><div><div class="preview-name">Your Name</div><div class="preview-sub">Professional profile · LinkedIn</div></div></div><div class="preview-headline" id="headlinePreview">Seu headline aparecerá aqui.</div><div class="section-tag" style="margin-bottom:6px">About</div><div class="preview-about" id="aboutPreview">Sua seção About aparecerá aqui.</div><div class="section-tag" style="margin:16px 0 7px">Experience</div><div class="preview-experience" id="experiencePreview">Sua experiência aparecerá aqui.</div><div class="section-tag" style="margin:16px 0 7px">Top skills</div><div class="keyword-wrap" id="skillsPreview"><span class="keyword">Suas competências</span></div></div>
+            <div class="section-tag" style="margin:18px 0 9px">Top 10 · SEO keywords</div><div class="keyword-top" id="topKeywordsPreview"><span class="keyword">Adicione suas palavras-chave</span></div>
+            <button class="btn soft" id="copyLinkedinProfile" style="margin-top:16px">Copiar perfil completo</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="card-head"><div><h2 class="card-title">Prompt library · LinkedIn</h2><p class="card-sub">Seis prompts para título, About, experiência, SEO e auditoria.</p></div><span class="badge">6 prompts</span></div><div class="prompt-list" id="linkedinPromptList"></div></div>
+      </section>
+
+      <!-- TRACKER -->
+      <section class="tab-panel" id="tab-tracker">
+        <div class="hero"><div><div class="kicker">04 / Application pipeline</div><h1>Uma candidatura de<br>cada vez. Com método.</h1><p>Centralize suas oportunidades, acompanhe retornos e não deixe follow-ups importantes se perderem no meio da rotina.</p></div><button class="btn primary" id="addJobBtn">＋ Nova candidatura</button></div>
+        <div class="kpi-grid" id="trackerKpis"></div>
+        <div class="card"><div class="card-head"><div><h2 class="card-title">Seu pipeline</h2><p class="card-sub">Atualize status, recrutadores e próximos passos em um só lugar.</p></div><span class="badge sage" id="weeklyCount">0 nesta semana</span></div>
+          <div class="table-toolbar"><div class="table-filters"><input class="filter-input" id="jobSearch" placeholder="Buscar empresa ou cargo..."><select id="statusFilter"><option value="">Todos os status</option><option>Aplicado</option><option>Follow-up hoje</option><option>Entrevista</option><option>Recusado</option><option>Oferta</option></select></div><button class="btn" id="trackerPromptCopy">Copiar prompt do tracker</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Empresa / Cargo</th><th>Link</th><th>Data</th><th>Status</th><th>Recrutador</th><th>Follow-up</th><th>Ações</th></tr></thead><tbody id="jobsTbody"></tbody></table><div class="empty-state hidden" id="jobsEmpty"><div class="empty-icon">⌑</div><strong>Nenhuma candidatura por aqui.</strong><p>Adicione sua primeira oportunidade para começar a acompanhar o pipeline.</p><button class="btn sage" id="emptyAddJob" style="margin-top:12px">Adicionar candidatura</button></div></div>
+        </div>
+        <div class="card" style="margin-top:16px"><div class="card-head"><div><h2 class="card-title">Seu ritual diário</h2><p class="card-sub">Uma meta consistente é mais sustentável do que aplicar sem estratégia.</p></div><span class="badge pink">Daily focus</span></div><div class="grid two"><div><div class="field"><label for="dailyGoal">Meta de candidaturas por dia</label><input id="dailyGoal" type="number" min="1" max="30"></div><div class="progress-meta"><span id="todayGoalLabel">0 de 1 candidatura hoje</span><span id="todayGoalPct">0%</span></div><div class="progress-track"><div class="progress-fill" id="todayGoalBar"></div></div></div><div class="prompt-box"><div class="prompt-text" id="trackerPromptText">Crie um painel pra eu acompanhar minhas candidaturas: empresa, cargo, link, data, status, recrutador e próximo follow-up. Inclua uma meta de 1 candidatura por dia e um contador da semana.</div><button class="btn primary" data-copy="trackerPromptText">Copiar</button></div></div></div>
+      </section>
+
+      <!-- INTERVIEW -->
+      <section class="tab-panel" id="tab-interview">
+        <div class="hero"><div><div class="kicker">05 / Interview rehearsal</div><h1>Practice with purpose.<br>Answer with confidence.</h1><p>Treine entrevistas em inglês, organize suas histórias pelo método STAR e acompanhe sua evolução. O feedback local usa uma rubrica de prática — não substitui avaliação humana ou de IA.</p></div><span class="badge sage">English practice</span></div>
+        <div class="grid two" style="margin-bottom:16px"><div class="card"><div class="card-head"><div><h2 class="card-title">Prepare the room</h2><p class="card-sub">Contextualize a simulação.</p></div></div><div class="form-row"><div class="field"><label for="interviewCompany">Empresa</label><input id="interviewCompany" placeholder="Ex.: ICON, Parexel..."></div><div class="field"><label for="interviewRole">Cargo</label><input id="interviewRole" placeholder="Ex.: Clinical Trial Assistant"></div></div><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn sage" id="startInterview">Iniciar simulação ↗</button><button class="btn" id="resetInterview">Reiniciar conversa</button></div><div class="card-sub" style="margin-top:10px">Dica: responda em inglês e use Situation, Task, Action e Result quando a pergunta pedir um exemplo.</div></div>
+          <div class="card"><div class="card-head"><div><h2 class="card-title">Response snapshot</h2><p class="card-sub">Indicador orientativo de organização textual; não mede pronúncia, compreensão auditiva ou fluência oral.</p></div><span class="badge pink">Practice rubric</span></div><div class="score-row"><div class="metric-big" id="fluencyScore">—</div><div style="flex:1"><div class="progress-meta"><span>Clarity & structure</span><span id="fluencyLabel">Aguardando resposta</span></div><div class="fluency-track"><span id="fluencyBar"></span></div></div></div><div style="margin-top:18px" class="rubric"><div class="rubric-item"><span>Respostas registradas</span><strong id="answerCount">0</strong></div><div class="rubric-item"><span>Última nota</span><strong id="lastScore">—</strong></div><div class="rubric-item"><span>Próximo foco</span><strong id="nextFocus">Estrutura STAR</strong></div></div></div>
+        </div>
+        <div class="interview-layout"><div class="card"><div class="card-head"><div><h2 class="card-title">Interview room</h2><p class="card-sub" id="interviewContext">Comece uma simulação para receber a primeira pergunta.</p></div><span class="badge">Live practice</span></div><div class="chat-window" id="chatWindow"><div class="empty-state" id="chatEmpty"><div class="empty-icon">✳</div><strong>Your next opportunity starts here.</strong><p>Configure empresa e cargo e clique em “Iniciar simulação”.</p></div></div><div class="answer-box"><div class="field"><label for="interviewAnswer">Sua resposta · em inglês</label><textarea id="interviewAnswer" placeholder="Type your answer in English..." disabled></textarea></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="hint" style="font-size:9px;color:var(--muted)">O feedback automático é uma estimativa baseada em estrutura e vocabulário.</span><button class="btn primary" id="submitAnswer" disabled>Enviar resposta ↗</button></div></div></div>
+          <div class="card"><div class="card-head"><div><h2 class="card-title">STAR method</h2><p class="card-sub">Uma estrutura para responder com evidências.</p></div></div><div class="rubric"><div class="rubric-item"><span><strong>S</strong>ituation</span><span>Contexto: onde e quando?</span></div><div class="rubric-item"><span><strong>T</strong>ask</span><span>Responsabilidade: qual era o desafio?</span></div><div class="rubric-item"><span><strong>A</strong>ction</span><span>Ação: o que você fez?</span></div><div class="rubric-item"><span><strong>R</strong>esult</span><span>Resultado: o que mudou?</span></div></div><div class="notice" style="margin-top:16px"><span>✦</span><div>Use resultados verificáveis. Se não houver métricas, descreva entregáveis, escopo e aprendizados sem inventar números.</div></div><div style="margin-top:16px"><div class="section-tag" style="margin-bottom:8px">Prompt para simulação com IA</div><div class="prompt-box"><div class="prompt-text" id="interviewPromptText">Finja que você é recrutador da [empresa] e está me entrevistando pra vaga de [cargo]. Me faça uma pergunta por vez, em inglês, e depois de cada resposta me dê uma nota e como melhorar.</div><button class="btn" data-copy="interviewPromptText">Copiar</button></div></div></div></div>
+      </section>
+      <div class="footer-note">CAREEROS — REMOTE TRACKER · YOUR DATA STAYS IN THIS BROWSER</div>
+    </div>
+  </main>
+</div>
+
+<!-- JOB MODAL -->
+<div class="modal-backdrop" id="jobModal" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle"><div class="modal"><div class="modal-head"><h2 id="jobModalTitle">Nova candidatura</h2><button class="icon-btn" id="closeJobModal" aria-label="Fechar">✕</button></div><form class="modal-form" id="jobForm"><input type="hidden" id="jobId"><div class="form-row"><div class="field"><label for="jobCompany">Empresa *</label><input id="jobCompany" required placeholder="Nome da empresa"></div><div class="field"><label for="jobRole">Cargo *</label><input id="jobRole" required placeholder="Título da vaga"></div></div><div class="field"><label for="jobLink">Link da vaga</label><input id="jobLink" type="url" placeholder="https://..."></div><div class="form-row"><div class="field"><label for="jobDate">Data da candidatura *</label><input id="jobDate" type="date" required></div><div class="field"><label for="jobStatus">Status</label><select id="jobStatus"><option>Aplicado</option><option>Follow-up hoje</option><option>Entrevista</option><option>Recusado</option><option>Oferta</option></select></div></div><div class="form-row"><div class="field"><label for="jobRecruiter">Recrutador</label><input id="jobRecruiter" placeholder="Nome / não identificado"></div><div class="field"><label for="jobFollowup">Próximo follow-up</label><input id="jobFollowup" type="date"></div></div><div class="modal-actions"><button type="button" class="btn" id="cancelJob">Cancelar</button><button type="submit" class="btn primary">Salvar candidatura</button></div></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'careeros_remote_tracker_v1';
+  const TODAY = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const STATUS = ['Aplicado','Follow-up hoje','Entrevista','Recusado','Oferta'];
+  const CAT = ['LinkedIn','Currículo','Inglês','Candidaturas'];
+  const taskTemplates = [
+    ['Revise o headline e alinhe o perfil ao cargo-alvo.','Atualize o resumo profissional e a seção de contato.','Grave uma apresentação de 60 segundos em inglês.','Mapeie 5 empresas com vagas remotas compatíveis.'],
+    ['Revise About com foco em contribuição e palavras-chave.','Organize formação, experiências e projetos em ordem clara.','Pratique explicar sua trajetória em 90 segundos.','Salve 5 vagas e destaque os requisitos recorrentes.'],
+    ['Atualize competências e reorganize as 10 principais.','Adapte o resumo do CV para uma vaga prioritária.','Estude vocabulário de pesquisa clínica e saúde pública.','Envie 2 candidaturas personalizadas.'],
+    ['Confira consistência entre headline, About e experiência.','Converta atividades em bullets com verbos de ação.','Pratique uma resposta sobre trabalho em equipe.','Pesquise 3 recrutadores ou contatos da área.'],
+    ['Publique ou comente algo relevante na sua área.','Revise formatação, datas e consistência do resume.','Pratique uma resposta sobre um desafio profissional.','Envie 2 candidaturas alinhadas ao seu perfil.'],
+    ['Solicite feedback de alguém da sua rede profissional.','Crie uma versão do resume para Clinical Research.','Revise termos de GCP, ICH-GCP e documentação.','Registre follow-ups pendentes no tracker.'],
+    ['Personalize o convite para 3 contatos relevantes.','Confira se o CV cabe em uma página sem perder clareza.','Treine explicar seu projeto acadêmico em inglês.','Envie 2 candidaturas e registre os links.'],
+    ['Revise palavras-chave com base em vagas recentes.','Adapte bullets para destacar projetos e entregáveis.','Pratique perguntas comportamentais pelo método STAR.','Faça follow-up educado nas candidaturas elegíveis.'],
+    ['Atualize a seção Featured com materiais relevantes.','Revise a versão final em inglês em voz alta.','Pratique vocabulário de entrevistas e perguntas ao recrutador.','Encontre 3 oportunidades novas e avalie aderência.'],
+    ['Conecte-se com 3 profissionais de CROs ou pesquisa.','Ajuste resume para uma segunda família de cargos.','Grave respostas para 2 perguntas comuns.','Envie 2 candidaturas com CV adaptado.'],
+    ['Revise métricas e consistência do perfil.','Peça revisão de gramática e clareza do resume.','Pratique explicar ferramentas que conhece com precisão.','Atualize status e datas de follow-up.'],
+    ['Escreva um post curto sobre um aprendizado profissional.','Prepare uma versão de CV para Research Assistant.','Simule uma entrevista inicial em inglês.','Envie 2 candidaturas e acompanhe os retornos.'],
+    ['Audite o perfil como recrutador: clareza em 10 segundos.','Revise erros de digitação e links do currículo.','Pratique perguntas para fazer ao entrevistador.','Pesquise 5 vagas e priorize as 2 mais aderentes.'],
+    ['Revise convites, mensagens e novas conexões.','Salve suas versões finais do resume e carta-base.','Treine sua apresentação e respostas STAR.','Faça follow-up e atualize o pipeline.'],
+    ['Defina 3 melhorias contínuas para o perfil.','Consolide seus documentos e nomeie versões.','Revise o que melhorou e anote próximos focos.','Analise resultados e planeje o próximo ciclo.']
+  ];
+  const makePlan = () => taskTemplates.map((tasks, day) => ({day:day+1,tasks:tasks.map((title,i)=>({id:`d${day+1}t${i+1}`,category:CAT[i],title,minutes:[25,35,30,45][i],done:false}))}));
+  function initialState(){return {version:2,settings:{area:'Clinical Research & Epidemiology',hours:4,dailyGoal:1,goldenRule:true},plan:makePlan(),resume:{cvOriginal:'',jobDescription:'',cvAfter:''},linkedin:{profileUrl:'',targetRole:'Clinical Research Assistant',headline:'',about:'',experience:'',skills:'',keywords:''},jobs:[],interview:{company:'',role:'',messages:[],questionIndex:0,active:false,answers:[]}}}
+  let state = loadState();
+  function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return initialState();const parsed=JSON.parse(raw);return normalizeState(parsed)}catch(e){console.warn('CareerOS: não foi possível ler os dados salvos.',e);return initialState()}}
+  function normalizeState(s){const base=initialState();return {...base,...s,settings:{...base.settings,...(s.settings||{})},resume:{...base.resume,...(s.resume||{})},linkedin:{...base.linkedin,...(s.linkedin||{})},interview:{...base.interview,...(s.interview||{})},plan:Array.isArray(s.plan)&&s.plan.length===15?s.plan:base.plan,jobs:Array.isArray(s.jobs)?s.jobs.filter(j=>j&&j.demo!==true):[]}}
+  function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){toast('Não foi possível salvar. Verifique o espaço do navegador.');console.error(e)}}
+  const $ = id => document.getElementById(id);
+  const esc = str => String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let toastTimer;
+  function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400)}
+  function copyText(text){if(!text){toast('Nada para copiar ainda.');return}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast('Copiado para a área de transferência.')).catch(()=>fallbackCopy(text))}else fallbackCopy(text)}
+  function fallbackCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copiado para a área de transferência.')}catch(e){toast('Não foi possível copiar automaticamente.')}ta.remove()}
+  function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+  function formatDate(str){if(!str)return '—';const [y,m,d]=str.split('-');return `${d}/${m}/${y}`}
+  function dateIsTodayOrPast(str){return !!str&&str<=TODAY()}
+  function jobNeedsFollowup(job){return job.status!=='Recusado'&&job.status!=='Oferta'&&job.followup&&dateIsTodayOrPast(job.followup)}
+  function safeHref(raw){try{const u=new URL(raw);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
+  function weekStart(date=new Date()){const d=new Date(date);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d.toISOString().slice(0,10)}
+  const titles={plan:'Plano de 15 dias',resume:'Currículo Gringo',linkedin:'LinkedIn Gringo',tracker:'Tracker de Vagas',interview:'Treino de Entrevista'};
+  function switchTab(tab){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===`tab-${tab}`));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('topTitle').textContent=titles[tab]||'CareerOS';$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  $('mobileToggle').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+  document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('sidebar').classList.contains('open')&&!$('sidebar').contains(e.target)&&!$('mobileToggle').contains(e.target))$('sidebar').classList.remove('open')});
+
+  // PLAN MODULE
+  function renderPlan(){
+    $('planArea').value=state.settings.area;$('planHours').value=state.settings.hours;$('planRhythm').textContent=`${state.settings.hours} horas / dia`;
+    const total=state.plan.reduce((n,d)=>n+d.tasks.length,0),done=state.plan.reduce((n,d)=>n+d.tasks.filter(t=>t.done).length,0),pct=total?Math.round(done/total*100):0;
+    $('planPercent').textContent=pct+'%';$('planProgressLabel').textContent=`${done} de ${total} tarefas`;$('planProgress').style.width=pct+'%';
+    $('daysGrid').innerHTML=state.plan.map(day=>{const dc=day.tasks.filter(t=>t.done).length,complete=dc===day.tasks.length;return `<article class="day-card ${complete?'done':''}"><div class="day-head"><div><div class="day-no">Dia ${day.day.toString().padStart(2,'0')}</div><div class="day-date">${dc}/${day.tasks.length} tarefas</div></div><span class="badge ${complete?'sage':''}">${complete?'Concluído':Math.round(dc/day.tasks.length*100)+'%'}</span></div><div class="task-group">${day.tasks.map(t=>`<label class="task"><input type="checkbox" data-day="${day.day}" data-task="${esc(t.id)}" ${t.done?'checked':''}><span class="task-name"><span class="task-cat">${esc(t.category)}</span>${esc(t.title)}</span><span class="task-time">${t.minutes} min</span></label>`).join('')}</div></article>`}).join('');
+    $('planPromptText').textContent=`Crie um plano de 15 dias pra eu me preparar pra vagas remotas de ${state.settings.area||'[área]'} em empresas gringas. Eu tenho ${state.settings.hours||'X'} horas por dia. Monte um painel com tarefas por dia, divididas entre LinkedIn, currículo, inglês e candidaturas.`;
+  }
+  $('daysGrid').addEventListener('change',e=>{const c=e.target;if(c.matches('input[type=checkbox][data-day]')){const day=state.plan.find(d=>d.day===Number(c.dataset.day));const task=day?.tasks.find(t=>t.id===c.dataset.task);if(task){task.done=c.checked;save();renderPlan()}}});
+  $('savePlanSettings').addEventListener('click',()=>{state.settings.area=$('planArea').value.trim()||'Área profissional';state.settings.hours=Math.min(12,Math.max(1,Number($('planHours').value)||4));save();renderPlan();toast('Preferências do plano salvas.')});
+
+  // PROMPT LIBRARIES
+  const resumePrompts=[
+    ['Transformar em Resume (EN)','Transforme meu currículo [cole aqui] num resume em inglês de 1 página pra esta vaga [cole a descrição]. Use as palavras-chave da vaga e escreva cada experiência como resultado, com números quando der.'],
+    ['Adaptar CV a uma vaga específica','Analise a descrição da vaga [cole a vaga] e o meu currículo [cole o CV]. Adapte o CV para destacar as experiências, habilidades, resultados e palavras-chave mais relevantes para essa oportunidade. Reorganize ou reescreva trechos quando necessário para aumentar a aderência à vaga, mantendo todas as informações verdadeiras e sem inventar experiências, cargos, tecnologias ou resultados.'],
+    ['Fortalecer experiências (bullets)','Transforme minhas experiências profissionais em bullets mais estratégicos e impactantes para currículo. Use verbos de ação, destaque responsabilidades, projetos, resultados e indicadores sempre que possível. Deixe a linguagem mais clara, objetiva e adequada para recrutadores. Quando faltar informação, sugira quais dados eu posso incluir para fortalecer cada bullet.'],
+    ['Avaliar como Hiring Manager',"You're the hiring manager. Score me out of 100 and list every missing skill and red flag."],
+    ['Cortar o que seria pulado','You have 200 resumes to get through. Which of my lines would you skip?'],
+    ['Reescrever com Fórmula XYZ do Google',"Rewrite those lines with Google's XYZ formula."]
+  ];
+  const linkedinPrompts=[
+    ['Reescrever título','Revise meu perfil do LinkedIn e escreva 5 opções de título pra [cargo desejado]. Cada uma precisa ter menos de 220 caracteres, usar as palavras-chave que os recrutadores buscam e mostrar o valor que eu entrego, não só o meu cargo. Me diga qual é a mais forte e por quê.'],
+    ['Arrumar seção Sobre','Reescreva minha seção Sobre como uma história curta: quem eu ajudo, os problemas que eu resolvo e 3 resultados com números da minha experiência. Mantenha com menos de 250 palavras, com tom confiante e humano, e termine com uma frase clara sobre as vagas que me interessam.'],
+    ['Melhorar Experiência','Transforme cada cargo da minha seção Experiência em 3 a 5 tópicos que começam com verbos de ação fortes e mostram um impacto que dá pra medir. Onde faltar um número, me pergunte em vez de inventar um.'],
+    ['Achar palavras-chave que faltam','Compare meu perfil com 10 descrições de vaga reais de [cargo desejado]. Liste as competências e palavras-chave que os recrutadores esperam e que faltam no meu perfil, e me diga exatamente onde colocar cada uma: título, Sobre, Experiência ou Competências.'],
+    ['Auditoria para entrevistas','Audite meu perfil do LinkedIn como um recrutador contratando pra [cargo desejado]. Dê uma nota de 0 a 10 pra cada seção. Depois me dê as 5 principais correções que vão trazer mais visitas ao perfil e mais chamadas pra entrevista, com o texto exato pra colar em cada correção.'],
+    ['Versão em inglês (SEO)','Reescreva meu LinkedIn em inglês pro cargo de [cargo]. Quero uma headline, um About de 5 linhas e as 10 palavras-chave que recrutadores mais buscam pra esse cargo.']
+  ];
+  function golden(prompt){return state.settings.goldenRule?prompt+'\n\nRegra obrigatória: Never invent a number, ask me for each one. Mantenha todas as informações verdadeiras; não invente resultados, experiências, cargos ou ferramentas.':prompt}
+  function renderPromptList(elementId,prompts){$(elementId).innerHTML=prompts.map((p,i)=>`<article class="prompt-item"><h3>${i+1}. ${esc(p[0])}</h3><p>${esc(p[1])}</p><button class="btn" data-prompt-copy="${elementId}-${i}">Copiar prompt</button></article>`).join('');$(elementId).querySelectorAll('[data-prompt-copy]').forEach(btn=>{const i=Number(btn.dataset.promptCopy.split('-').pop());btn.addEventListener('click',()=>copyText(golden(prompts[i][1])))})}
+  renderPromptList('resumePromptList',resumePrompts);renderPromptList('linkedinPromptList',linkedinPrompts);
+  $('goldenRuleToggle').checked=state.settings.goldenRule;$('goldenRuleToggle').addEventListener('change',e=>{state.settings.goldenRule=e.target.checked;save()});
+  $('copyResumePrompt').addEventListener('click',()=>copyText(golden(resumePrompts[0][1])));
+
+  // RESUME MODULE
+  const keywordBank=['Clinical Research','Clinical Trials','ICH-GCP','Good Clinical Practice','GCP','Regulatory','Protocol','Research Assistant','Clinical Trial Assistant','Data Management','REDCap','CTMS','eTMF','EDC','Patient Recruitment','Public Health','Epidemiology','Systematic Review','Literature Review','PubMed','Cochrane','Rayyan','Research Ethics','Informed Consent',' adverse event','Microsoft Excel','SPSS','Quality Assurance','Remote','English'];
+  function updateKeywords(){const desc=$('jobDescription').value;const norm=desc.toLowerCase();const found=keywordBank.filter(k=>norm.includes(k.toLowerCase().trim()));const missing=keywordBank.filter(k=>!found.includes(k)).slice(0,12);$('keywordCount').textContent=`${found.length} encontradas`;$('resumeKeywords').innerHTML=desc.trim()?`${found.map(k=>`<span class="keyword found">✓ ${esc(k)}</span>`).join('')}${missing.map(k=>`<span class="keyword">— ${esc(k)}</span>`).join('')}`:'<span class="card-sub">Cole uma descrição para analisar as palavras-chave.</span>'}
+  ['cvOriginal','jobDescription','cvAfter'].forEach(id=>$(id).addEventListener('input',()=>{state.resume[id]= $(id).value;if(id==='cvOriginal')$('cvBeforePreview').value=$(id).value;if(id==='jobDescription')updateKeywords();save()}));
+  $('cvBeforePreview').value=state.resume.cvOriginal;$('cvOriginal').value=state.resume.cvOriginal;$('jobDescription').value=state.resume.jobDescription;$('cvAfter').value=state.resume.cvAfter;updateKeywords();
+  $('copyAfter').addEventListener('click',()=>copyText($('cvAfter').value));
+
+  // LINKEDIN MODULE
+  function linkedinStateToUI(){const l=state.linkedin;$('liProfileUrl').value=l.profileUrl||'';['targetRole','liHeadline','liAbout','liExperience','liSkills','liKeywords'].forEach((id,i)=>$(id).value=[l.targetRole,l.headline,l.about,l.experience,l.skills,l.keywords][i]||'');updateLinkedinPreview()}
+  function words(s){return (s.trim().match(/\S+/g)||[]).length}
+  function updateLinkedinPreview(){const headline=$('liHeadline').value,about=$('liAbout').value,experience=$('liExperience').value,skills=$('liSkills').value.split(',').map(x=>x.trim()).filter(Boolean),keywords=$('liKeywords').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,10);$('headlineCount').textContent=`${headline.length} / 220 caracteres`;$('headlineCount').classList.toggle('over',headline.length>220);$('aboutCount').textContent=`${words(about)} / 250 palavras`;$('aboutCount').classList.toggle('over',words(about)>250);$('headlinePreview').textContent=headline||'Seu headline aparecerá aqui.';$('aboutPreview').textContent=about||'Sua seção About aparecerá aqui.';$('experiencePreview').textContent=experience||'Sua experiência aparecerá aqui.';$('skillsPreview').innerHTML=skills.length?skills.map(s=>`<span class="keyword found">${esc(s)}</span>`).join(''):'<span class="keyword">Suas competências</span>';$('topKeywordsPreview').innerHTML=keywords.length?keywords.map(s=>`<span class="keyword">${esc(s)}</span>`).join(''):'<span class="keyword">Adicione suas palavras-chave</span>'}
+  ['targetRole','liHeadline','liAbout','liExperience','liSkills','liKeywords'].forEach((id,i)=>$(id).addEventListener('input',()=>{const k=['targetRole','headline','about','experience','skills','keywords'][i];state.linkedin[k]=$(id).value;save();updateLinkedinPreview()}));$('liProfileUrl').addEventListener('input',()=>{state.linkedin.profileUrl=$('liProfileUrl').value.trim();save()});$('openLinkedinProfile').addEventListener('click',()=>{const raw=$('liProfileUrl').value.trim();let url;try{url=new URL(raw)}catch{toast('Cole primeiro o link do seu perfil.');return}if(!['https:'].includes(url.protocol)||!(url.hostname==='linkedin.com'||url.hostname.endsWith('.linkedin.com'))){toast('Use um endereço seguro do linkedin.com.');return}window.open(url.href,'_blank','noopener,noreferrer')});$('copyLinkedinUrl').addEventListener('click',()=>copyText($('liProfileUrl').value.trim()));linkedinStateToUI();
+  $('copyLinkedinProfile').addEventListener('click',()=>{const l=state.linkedin;copyText(`Target role: ${l.targetRole}\nHeadline: ${l.headline}\n\nAbout\n${l.about}\n\nExperience\n${l.experience}\n\nSkills\n${l.skills}\n\nTop 10 keywords\n${l.keywords}`)});
+
+  // TRACKER MODULE
+  function jobCounts(){const applied=state.jobs.length;const responses=state.jobs.filter(j=>['Entrevista','Recusado','Oferta'].includes(j.status)).length;const interviews=state.jobs.filter(j=>j.status==='Entrevista').length;const todayCount=state.jobs.filter(j=>j.date===TODAY()).length;const weekCount=state.jobs.filter(j=>j.date>=weekStart()&&j.date<=TODAY()).length;return {applied,responses,interviews,todayCount,weekCount}}
+  function renderTracker(){const c=jobCounts(),goal=Number(state.settings.dailyGoal)||1,pct=Math.min(100,Math.round(c.todayCount/goal*100));$('trackerKpis').innerHTML=[['Candidaturas',c.applied,'no pipeline'],['Respostas',c.responses,'retornos registrados'],['Entrevistas',c.interviews,'em andamento'],['Meta de hoje',`${c.todayCount}/${goal}`,'candidaturas enviadas']].map((k,i)=>`<div class="kpi"><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}</div><div class="kpi-note">${k[2]}</div></div>`).join('');$('weeklyCount').textContent=`${c.weekCount} nesta semana`;$('dailyGoal').value=goal;$('todayGoalLabel').textContent=`${c.todayCount} de ${goal} candidaturas hoje`;$('todayGoalPct').textContent=pct+'%';$('todayGoalBar').style.width=pct+'%';$('trackerPromptText').textContent=`Crie um painel pra eu acompanhar minhas candidaturas: empresa, cargo, link, data, status, recrutador e próximo follow-up. Inclua uma meta de ${goal} candidaturas por dia e um contador da semana.`;
+    const search=$('jobSearch').value.toLowerCase(),filter=$('statusFilter').value;const jobs=state.jobs.filter(j=>(!search||`${j.company} ${j.role}`.toLowerCase().includes(search))&&(!filter||j.status===filter)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    $('jobsTbody').innerHTML=jobs.map(j=>{const follow=jobNeedsFollowup(j);return `<tr><td><div class="company-name">${esc(j.company)} ${j.demo?'<span class="badge amber">DEMO</span>':''}</div><div class="role-sub">${esc(j.role)}</div></td><td>${safeHref(j.link)?`<a class="table-link" href="${esc(safeHref(j.link))}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>`:'—'}</td><td>${formatDate(j.date)}</td><td><select class="status-select" data-status="${esc(j.status)}" data-job-status="${esc(j.id)}">${STATUS.map(s=>`<option ${j.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${esc(j.recruiter||'—')}</td><td class="${follow?'followup-alert':''}">${follow?'● ':''}${formatDate(j.followup)}</td><td><div class="row-actions"><button class="mini-btn" data-edit-job="${esc(j.id)}" title="Editar">Editar</button><button class="mini-btn" data-delete-job="${esc(j.id)}" title="Excluir">×</button></div></td></tr>`}).join('');$('jobsEmpty').classList.toggle('hidden',jobs.length>0);$('jobsTbody').classList.toggle('hidden',jobs.length===0);
+    $('jobsTbody').querySelectorAll('[data-job-status]').forEach(el=>el.addEventListener('change',()=>{const j=state.jobs.find(x=>x.id===el.dataset.jobStatus);if(j){j.status=el.value;j.demo=false;save();renderTracker();toast('Status atualizado.')}}));
+    $('jobsTbody').querySelectorAll('[data-edit-job]').forEach(el=>el.addEventListener('click',()=>openJobModal(state.jobs.find(x=>x.id===el.dataset.editJob))));
+    $('jobsTbody').querySelectorAll('[data-delete-job]').forEach(el=>el.addEventListener('click',()=>{if(confirm('Excluir esta candidatura?')){state.jobs=state.jobs.filter(x=>x.id!==el.dataset.deleteJob);save();renderTracker();toast('Candidatura excluída.')}}));
+  }
+  $('jobSearch').addEventListener('input',renderTracker);$('statusFilter').addEventListener('change',renderTracker);$('dailyGoal').addEventListener('change',()=>{state.settings.dailyGoal=Math.max(1,Math.min(30,Number($('dailyGoal').value)||5));save();renderTracker()});
+  $('trackerPromptCopy').addEventListener('click',()=>copyText($('trackerPromptText').textContent));
+  // Job modal
+  function openJobModal(job){$('jobForm').reset();$('jobId').value=job?.id||'';$('jobModalTitle').textContent=job?'Editar candidatura':'Nova candidatura';$('jobCompany').value=job?.company||'';$('jobRole').value=job?.role||'';$('jobLink').value=job?.link||'';$('jobDate').value=job?.date||TODAY();$('jobStatus').value=job?.status||'Aplicado';$('jobRecruiter').value=job?.recruiter||'';$('jobFollowup').value=job?.followup||'';$('jobModal').classList.add('open');$('jobCompany').focus()}
+  function closeJobModal(){$('jobModal').classList.remove('open')}
+  $('addJobBtn').addEventListener('click',()=>openJobModal());$('emptyAddJob').addEventListener('click',()=>openJobModal());$('closeJobModal').addEventListener('click',closeJobModal);$('cancelJob').addEventListener('click',closeJobModal);$('jobModal').addEventListener('click',e=>{if(e.target===$('jobModal'))closeJobModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeJobModal()});
+  $('jobForm').addEventListener('submit',e=>{e.preventDefault();const id=$('jobId').value||`job-${Date.now()}-${Math.random().toString(16).slice(2,7)}`;const item={id,company:$('jobCompany').value.trim(),role:$('jobRole').value.trim(),link:$('jobLink').value.trim(),date:$('jobDate').value,status:$('jobStatus').value,recruiter:$('jobRecruiter').value.trim(),followup:$('jobFollowup').value,demo:false};const i=state.jobs.findIndex(j=>j.id===id);if(i>=0)state.jobs[i]=item;else state.jobs.push(item);save();renderTracker();closeJobModal();toast(i>=0?'Candidatura atualizada.':'Candidatura adicionada.')});
+
+  // INTERVIEW MODULE — transparent local heuristic, not AI.
+  const questions=['Tell me about yourself and your background.','Why are you interested in this role and our organization?','Tell me about a time you had to manage competing priorities.','Describe a challenge you faced in a research or academic project.','How do you ensure accuracy and attention to detail in your work?','Tell me about a time you worked with a team to solve a problem.','What would you do if you noticed missing or inconsistent study data?','What are your strengths, and what is one skill you are actively developing?'];
+  function currentQuestion(){return questions[state.interview.questionIndex%questions.length]}
+  function addChat(role,label,html){const node=document.createElement('div');node.className=`chat-message ${role}`;node.innerHTML=`<div class="chat-role">${label}</div>${html}`;$('chatWindow').appendChild(node);$('chatWindow').scrollTop=$('chatWindow').scrollHeight}
+  function startInterview(){state.interview.company=$('interviewCompany').value.trim();state.interview.role=$('interviewRole').value.trim();state.interview.messages=[];state.interview.answers=[];state.interview.questionIndex=0;state.interview.active=true;save();$('chatWindow').innerHTML='';$('interviewContext').textContent=`${state.interview.company||'Company'} · ${state.interview.role||'Target role'}`;addChat('recruiter','RECRUITER',esc(currentQuestion()));$('interviewAnswer').disabled=false;$('submitAnswer').disabled=false;$('interviewAnswer').focus();updateInterviewMetrics()}
+  $('startInterview').addEventListener('click',startInterview);$('resetInterview').addEventListener('click',()=>{state.interview={company:$('interviewCompany').value.trim(),role:$('interviewRole').value.trim(),messages:[],questionIndex:0,active:false,answers:[]};save();$('chatWindow').innerHTML='<div class="empty-state" id="chatEmpty"><div class="empty-icon">✳</div><strong>Ready when you are.</strong><p>Inicie uma nova simulação para começar.</p></div>';$('interviewAnswer').value='';$('interviewAnswer').disabled=true;$('submitAnswer').disabled=true;$('interviewContext').textContent='Comece uma simulação para receber a primeira pergunta.';updateInterviewMetrics()});
+  function evaluateAnswer(answer){const a=answer.trim(),w=words(a),lower=a.toLowerCase();const terms=['because','therefore','however','also','first','then','finally','for example','in addition','as a result'];const transitions=terms.filter(t=>lower.includes(t)).length;const star=['situation','task','action','result'].filter(t=>lower.includes(t)).length;const actionWords=['coordinated','organized','analyzed','developed','supported','managed','reviewed','presented','implemented','collaborated','identified','improved','conducted','prepared','created','led'];const actions=actionWords.filter(t=>lower.includes(t)).length;let score=2;if(w>=35)score+=2;if(w>=70)score+=1;if(w>=110)score+=1;if(transitions>=2)score+=1;if(actions>=2)score+=1;if(star>=2)score+=1;if(/[.!?]/.test(a))score+=1;score=Math.max(1,Math.min(10,score));const fluency=Math.min(100,Math.round((Math.min(w,120)/120)*55+Math.min(transitions,4)*7+Math.min(actions,3)*6));let tip='Use uma estrutura clara: apresente o contexto, explique sua responsabilidade, descreva sua ação e feche com um resultado verificável.';if(w<35)tip='Sua resposta ficou curta. Desenvolva um exemplo específico: qual era o contexto, o que precisava fazer e qual foi sua contribuição?';else if(star<2)tip='Aplique STAR: Situation (contexto), Task (sua responsabilidade), Action (o que você fez) e Result (resultado ou aprendizado).';else if(actions<2)tip='Dê mais protagonismo à sua contribuição usando verbos de ação e explicando o que você fez pessoalmente.';else if(fluency<65)tip='Conecte as ideias com transições simples (“first”, “then”, “as a result”) e revise tempos verbais para ganhar fluidez.';return {score,fluency,tip,wordCount:w,star,actions}}
+  function updateInterviewMetrics(){const answers=state.interview.answers||[];const last=answers[answers.length-1];const avg=answers.length?Math.round(answers.reduce((s,a)=>s+a.score,0)/answers.length):0;$('answerCount').textContent=answers.length;$('lastScore').textContent=last?`${last.score}/10`:'—';$('fluencyScore').textContent=last?`${last.fluency}%`:'—';$('fluencyLabel').textContent=last?`${last.fluency>=75?'Bom ritmo':last.fluency>=55?'Em desenvolvimento':'Pratique estrutura'}`:'Aguardando resposta';$('fluencyBar').style.width=(last?last.fluency:0)+'%';$('nextFocus').textContent=last?(last.star<2?'Estrutura STAR':last.actions<2?'Verbos de ação':'Clareza e concisão'):'Estrutura STAR'}
+  $('submitAnswer').addEventListener('click',()=>{const answer=$('interviewAnswer').value.trim();if(!state.interview.active||!answer)return;const q=currentQuestion(),feedback=evaluateAnswer(answer);addChat('user','YOU',esc(answer).replace(/\n/g,'<br>'));addChat('feedback','FEEDBACK · RUBRICA LOCAL',`<div class="score-row"><strong style="font-family:Georgia,serif;font-size:19px">${feedback.score}/10</strong><span class="badge pink">Estrutura estimada: ${feedback.fluency}%</span></div><div style="margin-top:7px">${esc(feedback.tip)}</div><div style="margin-top:7px;font-size:9px;opacity:.8">Estrutura: ${feedback.star}/4 elementos STAR reconhecidos · ${feedback.wordCount} palavras · ${feedback.actions} verbos de ação identificados.</div>`);state.interview.answers.push({...feedback,question:q,answer,at:new Date().toISOString()});state.interview.messages.push({question:q,answer,feedback});state.interview.questionIndex++;save();updateInterviewMetrics();$('interviewAnswer').value='';$('interviewAnswer').placeholder='Prepare sua próxima resposta...';const next=currentQuestion();addChat('recruiter','NEXT QUESTION',esc(next));$('interviewAnswer').focus()});
+  $('interviewCompany').value=state.interview.company||'';$('interviewRole').value=state.interview.role||'';if(state.interview.active&&state.interview.messages?.length){$('chatWindow').innerHTML='';state.interview.messages.forEach(m=>{addChat('recruiter','RECRUITER',esc(m.question));addChat('user','YOU',esc(m.answer).replace(/\n/g,'<br>'));addChat('feedback','FEEDBACK · RUBRICA LOCAL',`<div class="score-row"><strong style="font-family:Georgia,serif;font-size:19px">${m.feedback.score}/10</strong><span class="badge pink">Fluência estimada: ${m.feedback.fluency}%</span></div><div style="margin-top:7px">${esc(m.feedback.tip)}</div>`)});addChat('recruiter','NEXT QUESTION',esc(currentQuestion()));$('interviewAnswer').disabled=false;$('submitAnswer').disabled=false;$('interviewContext').textContent=`${state.interview.company||'Company'} · ${state.interview.role||'Target role'}`;}updateInterviewMetrics();
+  $('interviewPromptText').textContent=`Finja que você é recrutador da ${state.interview.company||'[empresa]'} e está me entrevistando pra vaga de ${state.interview.role||'[cargo]'}. Me faça uma pergunta por vez, em inglês, e depois de cada resposta me dê uma nota e como melhorar.`;
+  $('interviewCompany').addEventListener('input',updateInterviewPrompt);$('interviewRole').addEventListener('input',updateInterviewPrompt);function updateInterviewPrompt(){$('interviewPromptText').textContent=`Finja que você é recrutador da ${$('interviewCompany').value||'[empresa]'} e está me entrevistando pra vaga de ${$('interviewRole').value||'[cargo]'}. Me faça uma pergunta por vez, em inglês, e depois de cada resposta me dê uma nota e como melhorar.`}
+
+  // COPY BINDINGS
+  document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',()=>copyText($(btn.dataset.copy).textContent)));
+
+  // IMPORT / EXPORT
+  $('exportJsonBtn').addEventListener('click',()=>{save();download(`careeros-backup-${TODAY()}.json`,JSON.stringify(state,null,2),'application/json;charset=utf-8');toast('Backup JSON exportado.')});
+  function csvCell(v){const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+  $('exportCsvBtn').addEventListener('click',()=>{const headers=['Empresa','Cargo','Link','Data','Status','Recrutador','Proximo follow-up'];const rows=state.jobs.map(j=>[j.company,j.role,j.link,j.date,j.status,j.recruiter,j.followup]);const csv='\uFEFF'+[headers,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');download(`careeros-candidaturas-${TODAY()}.csv`,csv,'text/csv;charset=utf-8');toast('Candidaturas exportadas em CSV.')});
+  $('importBtn').addEventListener('click',()=>$('importFile').click());
+  function parseCSV(text){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(quoted){if(c==='"'&&n==='"'){field+='"';i++}else if(c==='"')quoted=false;else field+=c}else{if(c==='"')quoted=true;else if(c===','){row.push(field);field=''}else if(c==='\n'){row.push(field.replace(/\r$/,''));if(row.some(v=>v!==''))rows.push(row);row=[];field=''}else field+=c}}row.push(field.replace(/\r$/,''));if(row.some(v=>v!==''))rows.push(row);return rows}
+  $('importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const text=await file.text();if(file.name.toLowerCase().endsWith('.json')){const parsed=JSON.parse(text);if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.jobs))throw new Error('Arquivo JSON não reconhecido.');state=normalizeState(parsed);save();refreshAll();toast('Backup importado com sucesso.')}else{const rows=parseCSV(text);if(rows.length<2)throw new Error('CSV sem linhas de candidatura.');const header=rows.shift().map(h=>h.trim().toLowerCase());const find=(...keys)=>header.findIndex(h=>keys.includes(h));const ix={company:find('empresa','company'),role:find('cargo','role','position'),link:find('link','url'),date:find('data','date'),status:find('status'),recruiter:find('recrutador','recruiter'),followup:find('proximo follow-up','próximo follow-up','follow-up','followup')};if(ix.company<0||ix.role<0)throw new Error('CSV precisa conter colunas Empresa e Cargo (ou Company e Role).');let imported=0;rows.forEach(r=>{const get=k=>ix[k]>=0?r[ix[k]]||'':'';if(!get('company').trim()||!get('role').trim())return;const status=STATUS.includes(get('status'))?get('status'):'Aplicado';state.jobs.push({id:`import-${Date.now()}-${imported++}`,company:get('company'),role:get('role'),link:get('link'),date:get('date')||TODAY(),status,recruiter:get('recruiter'),followup:get('followup'),demo:false})});save();refreshAll();toast(`${imported} candidatura(s) importada(s).`)}}catch(err){console.error(err);toast(err.message||'Falha ao importar arquivo.')}finally{e.target.value=''}});
+
+  // Clear all local workspace data. Demo examples can be restored by reload after clear.
+  const clearButton=document.createElement('button');clearButton.className='btn ghost clear-button-custom';clearButton.textContent='Limpar dados';clearButton.title='Apagar os dados salvos neste navegador';clearButton.style.cssText='position:fixed;left:24px;bottom:16px;z-index:10;font-size:9px;color:#958e84;padding:6px 8px;background:#f4f0e9;border-color:#e7e1d8';document.body.appendChild(clearButton);
+  clearButton.addEventListener('click',()=>{if(!confirm('Isso apagará currículo, LinkedIn, candidaturas, plano e histórico de entrevista salvos neste navegador. Deseja continuar?'))return;state=initialState(false);save();refreshAll();switchTab('plan');toast('Dados apagados. O workspace está vazio.')});
+  function refreshAll(){renderPlan();$('cvOriginal').value=state.resume.cvOriginal;$('cvBeforePreview').value=state.resume.cvOriginal;$('jobDescription').value=state.resume.jobDescription;$('cvAfter').value=state.resume.cvAfter;updateKeywords();linkedinStateToUI();$('goldenRuleToggle').checked=state.settings.goldenRule;renderTracker();$('interviewCompany').value=state.interview.company||'';$('interviewRole').value=state.interview.role||'';updateInterviewMetrics();}
+  // Persist clean initial state and any migration (removes legacy demo rows).
+  save();
+  renderPlan();renderTracker();
+})();
+</script>
+</body>
+</html>
